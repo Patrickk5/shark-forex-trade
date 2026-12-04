@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TradeFlow · realistic trading UI</title>
+  <!-- Fonts & icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #0b0e14;
+      font-family: 'Inter', sans-serif;
+      color: #e6e9f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* main dashboard container */
+    .dashboard {
+      width: 1440px;
+      max-width: 100%;
+      background-color: #12161f;
+      border-radius: 28px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.8), inset 0 1px 1px rgba(255, 255, 255, 0.03);
+      padding: 24px 28px 28px 28px;
+      border: 1px solid #232a37;
+    }
+
+    /* header row */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .logo-area {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-icon {
+      background: linear-gradient(145deg, #2563eb, #1e40af);
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      color: white;
+      box-shadow: 0 6px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .logo-text {
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #fff, #a0b3d9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .badge {
+      background: #1e2532;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #9aa8c7;
+      border: 1px solid #2c3547;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge i {
+      color: #3b82f6;
+      font-size: 12px;
+    }
+
+    .user-area {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .balance-card {
+      background: #1a1f2c;
+      padding: 8px 18px;
+      border-radius: 40px;
+      border: 1px solid #2a3242;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .balance-label {
+      font-size: 13px;
+      color: #8b98b3;
+      font-weight: 500;
+    }
+
+    .balance-value {
+      font-weight: 700;
+      font-size: 16px;
+      color: #f0f4ff;
+      letter-spacing: -0.2px;
+    }
+
+    .balance-value i {
+      font-size: 12px;
+      color: #22c55e;
+      margin-left: 4px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #2f3b4e, #1e2633);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 18px;
+      color: #b7c2d9;
+      border: 1px solid #3b4559;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      cursor: pointer;
+    }
+
+    /* main grid */
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 22px;
+      margin-bottom: 22px;
+    }
+
+    /* left column – chart */
+    .chart-panel {
+      background: #0f131b;
+      border-radius: 22px;
+      padding: 20px 18px 18px 18px;
+      border: 1px solid #232a37;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.02);
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .pair-info {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+
+    .pair-name {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: white;
+    }
+
+    .pair-name span {
+      font-size: 14px;
+      font-weight: 500;
+      color: #7c8aa8;
+      margin-left: 6px;
+    }
+
+    .price-large {
+      font-size: 28px;
+      font-weight: 700;
+      color: #f0f4ff;
+      letter-spacing: -0.5px;
+    }
+
+    .price-change {
+      background: rgba(34, 197, 94, 0.12);
+      padding: 4px 10px;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #22c55e;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .timeframe-tabs {
+      display: flex;
+      gap: 6px;
+      background: #151b26;
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid #293141;
+    }
+
+    .tf-btn {
+      background: transparent;
+      border: none;
+      color: #8b98b3;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .tf-btn.active {
+      background: #262f3f;
+      color: #eef3ff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+
+    .tf-btn:hover:not(.active) {
+      color: #cbd5e1;
+      background: #1b2230;
+    }
+
+    /* canvas chart */
+    .chart-container {
+      position: relative;
+      width: 100%;
+      height: 240px;
+      margin-top: 8px;
+      background: #0b0f16;
+      border-radius: 16px;
+      padding: 8px 4px 0 4px;
+      border: 1px solid #202736;
+    }
+
+    #priceChart {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 8px;
+    }
+
+    /* order book / right panel */
+    .order-panel {
+      background: #0f131b;
+      border-radius: 22px;
+      padding: 20px 18px;
+      border: 1px solid #232a37;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #b7c2d9;
+      letter-spacing: 0.3px;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .panel-title i {
+      color: #5f6d8a;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .order-book {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 16px;
+    }
+
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 5px 4px;
+      border-radius: 6px;
+      transition: background 0.1s;
+    }
+
+    .order-row:hover {
+      background: #1a212e;
+    }
+
+    .order-price {
+      font-weight: 600;
+    }
+
+    .price-green {
+      color: #22c55e;
+    }
+
+    .price-red {
+      color: #ef4444;
+    }
+
+    .order-amount {
+      color: #8b98b3;
+      font-weight: 400;
+    }
+
+    .divider {
+      height: 1px;
+      background: #232b3b;
+      margin: 10px 0 14px 0;
+    }
+
+    .trade-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .trade-tabs {
+      display: flex;
+      gap: 8px;
+      background: #151b26;
+      padding: 4px;
+      border-radius: 14px;
+      border: 1px solid #293141;
+    }
+
+    .trade-tab {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #8b98b3;
+      font-weight: 600;
+      font-size: 14px;
+      padding: 9px 0;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .trade-tab.active-buy {
+      background: #22c55e;
+      color: #0b0e14;
+      box-shadow: 0 4px 10px rgba(34, 197, 94, 0.3);
+    }
+
+    .trade-tab.active-sell {
+      background: #ef4444;
+      color: #0b0e14;
+      box-shadow: 0 4px 10px rgba(239, 68, 68, 0.3);
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .input-group label {
+      font-size: 12px;
+      font-weight: 500;
+      color: #7c8aa8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-wrapper {
+      display: flex;
+      align-items: center;
+      background: #151b26;
+      border: 1px solid #293141;
+      border-radius: 14px;
+      padding: 0 14px;
+    }
+
+    .input-wrapper i {
+      color: #5f6d8a;
+      font-size: 14px;
+      margin-right: 8px;
+    }
+
+    .input-wrapper input {
+      background: transparent;
+      border: none;
+      padding: 12px 0;
+      color: #eef3ff;
+      font-size: 15px;
+      font-weight: 500;
+      width: 100%;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .input-wrapper input::placeholder {
+      color: #5f6d8a;
+      font-weight: 400;
+    }
+
+    .input-wrapper span {
+      color: #8b98b3;
+      font-weight: 600;
+      font-size: 13px;
+      margin-left: 8px;
+    }
+
+    .trade-btn {
+      background: #2563eb;
+      border: none;
+      border-radius: 14px;
+      padding: 15px;
+      font-weight: 700;
+      font-size: 16px;
+      color: white;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: 'Inter', sans-serif;
+      margin-top: 6px;
+      box-shadow: 0 8px 18px rgba(37, 99, 235, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .trade-btn:hover {
+      background: #1d4ed8;
+      transform: scale(1.01);
+    }
+
+    .trade-btn:active {
+      transform: scale(0.99);
+    }
+
+    /* bottom section – positions & stats */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 22px;
+    }
+
+    .positions-card, .stats-card {
+      background: #0f131b;
+      border-radius: 22px;
+      padding: 18px 20px;
+      border: 1px solid #232a37;
+    }
+
+    .positions-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .positions-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #d0d9ec;
+    }
+
+    .positions-header span {
+      font-size: 13px;
+      color: #5f6d8a;
+      font-weight: 500;
+    }
+
+    .position-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #1e2532;
+    }
+
+    .position-item:last-child {
+      border-bottom: none;
+    }
+
+    .pos-pair {
+      font-weight: 600;
+      font-size: 14px;
+      color: white;
+    }
+
+    .pos-side {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 20px;
+      background: rgba(34, 197, 94, 0.15);
+      color: #22c55e;
+      margin-left: 10px;
+    }
+
+    .pos-side.sell {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ef4444;
+    }
+
+    .pos-size {
+      color: #8b98b3;
+      font-size: 13px;
+    }
+
+    .pos-pnl {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .pnl-positive {
+      color: #22c55e;
+    }
+
+    .pnl-negative {
+      color: #ef4444;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .stat-item {
+      background: #151b26;
+      border-radius: 16px;
+      padding: 14px 12px;
+      border: 1px solid #232b3b;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: #7c8aa8;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: #eef3ff;
+      letter-spacing: -0.3px;
+    }
+
+    .stat-value i {
+      font-size: 13px;
+      margin-left: 4px;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      color: #5f6d8a;
+      margin-top: 4px;
+    }
+
+    /* responsive */
+    @media (max-width: 1100px) {
+      .grid-main, .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .dashboard {
+        padding: 18px;
+      }
+    }
+    @media (max-width: 600px) {
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+      .price-large { font-size: 22px; }
+      .pair-name { font-size: 20px; }
+    }
+
+    /* subtle animations */
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background: #22c55e;
+      border-radius: 50%;
+      margin-right: 6px;
+      box-shadow: 0 0 10px #22c55e;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.6; transform: scale(1.1); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- header -->
+    <div class="header">
+      <div class="logo-area">
+        <div class="logo-icon"><i class="fas fa-chart-line"></i></div>
+        <div class="logo-text">TradeFlow</div>
+        <div class="badge"><i class="fas fa-circle"></i> <span class="live-dot"></span> Live · BTC/USD</div>
+      </div>
+      <div class="user-area">
+        <div class="balance-card">
+          <span class="balance-label">Equity</span>
+          <span class="balance-value">$28,456.80 <i class="fas fa-arrow-up"></i></span>
+        </div>
+        <div class="avatar">JD</div>
+      </div>
+    </div>
+
+    <!-- main grid: chart + order panel -->
+    <div class="grid-main">
+      <!-- chart panel -->
+      <div class="chart-panel">
+        <div class="chart-header">
+          <div class="pair-info">
+            <div class="pair-name">BTC/USD <span>Bitcoin</span></div>
+            <div class="price-large">$64,280.50</div>
+            <div class="price-change"><i class="fas fa-arrow-up"></i> +2.34%</div>
+          </div>
+          <div class="timeframe-tabs">
+            <button class="tf-btn">1H</button>
+            <button class="tf-btn active">4H</button>
+            <button class="tf-btn">1D</button>
+            <button class="tf-btn">1W</button>
+          </div>
+        </div>
+        <div class="chart-container">
+          <canvas id="priceChart" width="800" height="240"></canvas>
+        </div>
+      </div>
+
+      <!-- order panel (buy/sell) -->
+      <div class="order-panel">
+        <div class="panel-title">
+          <span>Order book</span>
+          <i class="fas fa-sliders-h"></i>
+        </div>
+        <!-- order book snapshot (static realistic) -->
+        <div class="order-book">
+          <div class="order-row"><span class="order-price price-red">64,310.20</span><span class="order-amount">0.043 BTC</span></div>
+          <div class="order-row"><span class="order-price price-red">64,298.50</span><span class="order-amount">0.127 BTC</span></div>
+          <div class="order-row"><span class="order-price price-red">64,285.10</span><span class="order-amount">0.218 BTC</span></div>
+          <div class="order-row"><span class="order-price price-green">64,275.00</span><span class="order-amount">0.095 BTC</span></div>
+          <div class="order-row"><span class="order-price price-green">64,262.30</span><span class="order-amount">0.314 BTC</span></div>
+          <div class="order-row"><span class="order-price price-green">64,250.80</span><span class="order-amount">0.072 BTC</span></div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- trade form -->
+        <div class="trade-tabs">
+          <button class="trade-tab active-buy" id="buyTab">Buy</button>
+          <button class="trade-tab" id="sellTab">Sell</button>
+        </div>
+
+        <div class="trade-form">
+          <div class="input-group">
+            <label>Price (USD)</label>
+            <div class="input-wrapper">
+              <i class="fas fa-dollar-sign"></i>
+              <input type="text" id="priceInput" value="64,280.50" placeholder="0.00">
+              <span>USD</span>
+            </div>
+          </div>
+          <div class="input-group">
+            <label>Amount (BTC)</label>
+            <div class="input-wrapper">
+              <i class="fab fa-bitcoin"></i>
+              <input type="text" id="amountInput" value="0.01" placeholder="0.00">
+              <span>BTC</span>
+            </div>
+          </div>
+          <button class="trade-btn" id="tradeActionBtn"><i class="fas fa-bolt"></i> Buy BTC</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- bottom: positions & stats -->
+    <div class="bottom-grid">
+      <!-- open positions -->
+      <div class="positions-card">
+        <div class="positions-header">
+          <h3><i class="fas fa-layer-group" style="margin-right: 8px; color: #3b82f6;"></i> Open positions</h3>
+          <span>2 active</span>
+        </div>
+        <div class="position-item">
+          <div style="display: flex; align-items: center;">
+            <span class="pos-pair">BTC/USD</span>
+            <span class="pos-side">Long</span>
+          </div>
+          <div><span class="pos-size">0.25 BTC</span></div>
+          <div class="pos-pnl pnl-positive">+$412.30</div>
+        </div>
+        <div class="position-item">
+          <div style="display: flex; align-items: center;">
+            <span class="pos-pair">ETH/USD</span>
+            <span class="pos-side sell">Short</span>
+          </div>
+          <div><span class="pos-size">1.80 ETH</span></div>
+          <div class="pos-pnl pnl-negative">-$88.20</div>
+        </div>
+      </div>
+
+      <!-- stats card -->
+      <div class="stats-card">
+        <div class="panel-title" style="margin-bottom: 6px;">
+          <span>Portfolio metrics</span>
+          <i class="fas fa-chart-pie" style="color: #5f6d8a;"></i>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-item">
+            <div class="stat-label">24h PnL</div>
+            <div class="stat-value" style="color: #22c55e;">+$1,284.60 <i class="fas fa-arrow-up"></i></div>
+            <div class="stat-sub">+4.7%</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Margin ratio</div>
+            <div class="stat-value">2.84 <i class="fas fa-shield-alt" style="color: #3b82f6;"></i></div>
+            <div class="stat-sub">Healthy</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Buying power</div>
+            <div class="stat-value">$12,420</div>
+            <div class="stat-sub">USD</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-label">Open orders</div>
+            <div class="stat-value">3</div>
+            <div class="stat-sub">2 limit · 1 stop</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript: chart drawing, tab interactivity, small dynamic bits -->
+  <script>
+    (function() {
+      // ----- realistic candlestick chart -----
+      const canvas = document.getElementById('priceChart');
+      const ctx = canvas.getContext('2d');
+
+      // set canvas resolution to match displayed size (sharpness)
+      function resizeCanvas() {
+        const container = canvas.parentElement;
+        const rect = container.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        canvas.style.width = rect.width + 'px';
+        canvas.style.height = rect.height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        drawChart();
+      }
+
+      // sample data: 24 candles, realistic bitcoin-like movement
+      const candles = [
+        { open: 63820, high: 63950, low: 63680, close: 63890 },
+        { open: 63890, high: 64120, low: 63850, close: 64050 },
+        { open: 64050, high: 64280, low: 64010, close: 64190 },
+        { open: 64190, high: 64350, low: 64100, close: 64280 },
+        { open: 64280, high: 64450, low: 64200, close: 64390 },
+        { open: 64390, high: 64580, low: 64320, close: 64470 },
+        { open: 64470, high: 64620, low: 64380, close: 64550 },
+        { open: 64550, high: 64780, low: 64500, close: 64680 },
+        { open: 64680, high: 64850, low: 64560, close: 64720 },
+        { open: 64720, high: 64790, low: 64420, close: 64510 },
+        { open: 64510, high: 64680, low: 64380, close: 64590 },
+        { open: 64590, high: 64720, low: 64450, close: 64640 },
+        { open: 64640, high: 64920, low: 64600, close: 64880 },
+        { open: 64880, high: 65020, low: 64750, close: 64950 },
+        { open: 64950, high: 65180, low: 64900, close: 65080 },
+        { open: 65080, high: 65240, low: 65010, close: 65160 },
+        { open: 65160, high: 65320, low: 65050, close: 65240 },
+        { open: 65240, high: 65400, low: 65120, close: 65310 },
+        { open: 65310, high: 65480, low: 65200, close: 65380 },
+        { open: 65380, high: 65520, low: 65250, close: 65450 },
+        { open: 65450, high: 65600, low: 65300, close: 65520 },
+        { open: 65520, high: 65650, low: 65380, close: 65420 },
+        { open: 65420, high: 65580, low: 65290, close: 65390 },
+        { open: 65390, high: 65620, low: 65350, close: 65580 },
+        { open: 65580, high: 65750, low: 65500, close: 65690 },
+        { open: 65690, high: 65980, low: 65620, close: 65920 },
+        { open: 65920, high: 66100, low: 65780, close: 66040 },
+        { open: 66040, high: 66250, low: 65900, close: 66180 },
+        { open: 66180, high: 66320, low: 66010, close: 66240 },
+        { open: 66240, high: 66480, low: 66120, close: 66390 },
+        { open: 66390, high: 66600, low: 66300, close: 66520 },
+        { open: 66520, high: 66750, low: 66400, close: 66680 },
+        { open: 66680, high: 66820, low: 66500, close: 66720 },
+        { open: 66720, high: 66880, low: 66580, close: 66640 },
+        { open: 66640, high: 66790, low: 66450, close: 66520 },
+        { open: 66520, high: 66720, low: 66400, close: 66650 },
+        { open: 66650, high: 66900, low: 66600, close: 66830 },
+        { open: 66830, high: 67050, low: 66720, close: 66940 },
+        { open: 66940, high: 67120, low: 66800, close: 67050 },
+        { open: 67050, high: 67280, low: 66950, close: 67180 },
+        { open: 67180, high: 67350, low: 67020, close: 67240 },
+        { open: 67240, high: 67420, low: 67100, close: 67310 },
+        { open: 67310, high: 67500, low: 67200, close: 67420 },
+        { open: 67420, high: 67650, low: 67300, close: 67580 },
+        { open: 67580, high: 67720, low: 67380, close: 67450 },
+        { open: 67450, high: 67600, low: 67250, close: 67380 },
+        { open: 67380, high: 67580, low: 67220, close: 67490 },
+        { open: 67490, high: 67700, low: 67400, close: 67620 },
+        { open: 67620, high: 67850, low: 67550, close: 67780 },
+        { open: 67780, high: 67920, low: 67600, close: 67720 },
+        { open: 67720, high: 67880, low: 67580, close: 67650 },
+        { open: 67650, high: 67820, low: 67500, close: 67780 },
+        // recent candles ending near 64,280 (for visual continuity)
+        { open: 67780, high: 67900, low: 67400, close: 67500 },
+        { open: 67500, high: 67600, low: 66900, close: 67050 },
+        { open: 67050, high: 67200, low: 66500, close: 66620 },
+        { open: 66620, high: 66780, low: 66000, close: 66150 },
+        { open: 66150, high: 66300, low: 65400, close: 65600 },
+        { open: 65600, high: 65800, low: 64800, close: 65020 },
+        { open: 65020, high: 65250, low: 64200, close: 64480 },
+        { open: 64480, high: 64600, low: 63800, close: 64280 }  // matches current 64,280
+      ];
+
+      // We'll display the last 28 candles for a nice view
+      const visibleCandles = candles.slice(-28);
+
+      function drawChart() {
+        const w = canvas.width / (window.devicePixelRatio || 1);
+        const h = canvas.height / (window.devicePixelRatio || 1);
+        ctx.clearRect(0, 0, w, h);
+
+        // background is transparent (container has bg), but we add slight grid
+        const padLeft = 10;
+        const padRight = 10;
+        const padTop = 16;
+        const padBottom = 18;
+        const chartW = w - padLeft - padRight;
+        const chartH = h - padTop - padBottom;
+
+        // find min/max from visible candles (high/low)
+        let min = Infinity, max = -Infinity;
+        visibleCandles.forEach(c => {
+          if (c.low < min) min = c.low;
+          if (c.high > max) max = c.high;
+        });
+        // add some padding to min/max
+        const range = max - min;
+        min = min - range * 0.05;
+        max = max + range * 0.05;
+
+        // draw grid lines (subtle)
+        ctx.strokeStyle = '#1e2532';
+        ctx.lineWidth = 0.8;
+        const gridLines = 5;
+        for (let i = 0; i <= gridLines; i++) {
+          const y = padTop + (i / gridLines) * chartH;
+          ctx.beginPath();
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + chartW, y);
+          ctx.stroke();
+        }
+        // vertical grid
+        for (let i = 0; i <= 6; i++) {
+          const x = padLeft + (i / 6) * chartW;
+          ctx.beginPath();
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, padTop + chartH);
+          ctx.strokeStyle = '#1a212e';
+          ctx.stroke();
+        }
+
+        // draw candles
+        const candleWidth = chartW / visibleCandles.length * 0.7;
+        const spacing = chartW / visibleCandles.length;
+
+        visibleCandles.forEach((c, idx) => {
+          const x = padLeft + idx * spacing + spacing * 0.15;
+          const yHigh = padTop + chartH - ((c.high - min) / (max - min)) * chartH;
+          const yLow = padTop + chartH - ((c.low - min) / (max - min)) * chartH;
+          const yOpen = padTop + chartH - ((c.open - min) / (max - min)) * chartH;
+          const yClose = padTop + chartH - ((c.close - min) / (max - min)) * chartH;
+
+          const isBullish = c.close >= c.open;
+          const color = isBullish ? '#22c55e' : '#ef4444';
+
+          // wick
+          ctx.beginPath();
+          ctx.moveTo(x + candleWidth / 2, yHigh);
+          ctx.lineTo(x + candleWidth / 2, yLow);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // body
